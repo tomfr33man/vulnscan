@@ -10,9 +10,9 @@ O objetivo é construir a ferramenta de forma incremental, compreendendo cada et
 
 ## Status atual
 
-**Em fase inicial (Etapa 1 — Arquitetura e organização).**
+**Em desenvolvimento (Etapa 2 concluída — varredura de porta TCP única).**
 
-Nenhuma funcionalidade de varredura foi implementada até o momento. Os arquivos Python atuais (`src/vulnscan/__init__.py` e `src/vulnscan/main.py`) estão vazios, servindo apenas como base estrutural.
+A função base `scan_port()` já está implementada em `src/vulnscan/scanner.py`, permitindo verificar o estado de uma porta TCP específica. Os demais módulos (`cli.py`, `reporter.py`, `banner.py`, `checks.py`) e o ponto de entrada `main.py` ainda estão em desenvolvimento ou planejados.
 
 ## O que já existe
 
@@ -23,10 +23,11 @@ Nenhuma funcionalidade de varredura foi implementada até o momento. Os arquivos
 - Estrutura inicial de diretórios no padrão `src/` (`src/vulnscan/`, `docs/`, `reports/` e `tests/`).
 - `reports/.gitkeep` para manter a pasta de relatórios versionada mesmo vazia.
 - Documentação inicial de arquitetura em `docs/architecture.md`.
+- Módulo `src/vulnscan/scanner.py` com a função `scan_port()` para verificar uma porta TCP específica (`open`, `closed`, `filtered` ou `error`).
 
 ## Funcionalidades planejadas (ainda não implementadas)
 
-- Varredura de porta TCP única e de listas/intervalos de portas.
+- Varredura de listas e intervalos de portas TCP.
 - Interface de linha de comando (CLI) com validação de entradas (IP/host, portas e timeout).
 - Geração de relatórios organizados no terminal e em arquivo (ex.: JSON/TXT) dentro de `reports/`.
 - Concorrência controlada para melhorar o tempo de varredura.
@@ -48,7 +49,8 @@ vulnscan/
 ├── src/
 │   └── vulnscan/
 │       ├── __init__.py
-│       └── main.py
+│       ├── main.py
+│       └── scanner.py
 └── tests/
 ```
 
