@@ -1,4 +1,5 @@
 import socket
+from collections.abc import Iterable
 
 
 def scan_port(host: str, port: int, timeout: float = 1.0) -> str:
@@ -25,3 +26,19 @@ def scan_port(host: str, port: int, timeout: float = 1.0) -> str:
             return "error"
         else:
             return "open"
+
+
+def scan_ports(
+    host: str,
+    ports: Iterable[int],
+    timeout: float = 1.0,
+) -> dict[int, str]:
+    """Verifica várias portas TCP em um mesmo host.
+
+    Remove portas duplicadas e testa em ordem crescente, retornando
+    um dicionário no formato {porta: status}.
+    """
+    results: dict[int, str] = {}
+    for port in sorted(set(ports)):
+        results[port] = scan_port(host, port, timeout=timeout)
+    return results
