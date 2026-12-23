@@ -1,46 +1,52 @@
 # VulnScan
 
-Projeto educacional de scanner de portas TCP desenvolvido em Python, com evolução planejada para identificação básica de serviços e verificações iniciais de segurança.
+An educational TCP port scanner project built with Python, with planned evolution toward basic service identification and initial security checks.
 
-## Sobre o projeto
+## About the Project
 
-O **VulnScan** é meu primeiro projeto de cibersegurança, criado com foco em aprendizado prático de Python, fundamentos de redes TCP/IP e boas práticas de desenvolvimento de software.
+**VulnScan** is my first cybersecurity project, focused on hands-on learning of Python, TCP/IP networking fundamentals, and software engineering best practices.
 
-O objetivo é construir a ferramenta de forma incremental, compreendendo cada etapa da arquitetura e da implementação, utilizando inicialmente apenas a biblioteca padrão do Python.
+The goal is to build the tool incrementally, understanding each architectural decision and implementation step, starting with the Python standard library for the core scanner.
 
-## Status atual
+## Current Status
 
-**Em desenvolvimento (Etapa 2 concluída — varredura de porta TCP única).**
+**Under development (single and multi-port TCP scanning implemented; automated testing setup in progress).**
 
-A função base `scan_port()` já está implementada em `src/vulnscan/scanner.py`, permitindo verificar o estado de uma porta TCP específica. Os demais módulos (`cli.py`, `reporter.py`, `banner.py`, `checks.py`) e o ponto de entrada `main.py` ainda estão em desenvolvimento ou planejados.
+The core scanning functions (`scan_port()` and `scan_ports()`) are implemented in `src/vulnscan/scanner.py`. The `pytest` environment is configured, with an initial mocked unit test covering the open-port case of `scan_port()`.
 
-## O que já existe
+## What Already Exists
 
-- Repositório Git inicializado e configurado com remoto no GitHub.
-- Ambiente virtual Python (`.venv/`) configurado com Python 3.15.3.
-- `.gitignore` configurado para Python, ambiente virtual, variáveis de ambiente e relatórios gerados em `reports/`.
-- `requirements.txt` criado (vazio, pois não há dependências externas no momento).
-- Estrutura inicial de diretórios no padrão `src/` (`src/vulnscan/`, `docs/`, `reports/` e `tests/`).
-- `reports/.gitkeep` para manter a pasta de relatórios versionada mesmo vazia.
-- Documentação inicial de arquitetura em `docs/architecture.md`.
-- Módulo `src/vulnscan/scanner.py` com a função `scan_port()` para verificar uma porta TCP específica (`open`, `closed`, `filtered` ou `error`).
+- Git repository initialized and connected to GitHub.
+- Python virtual environment (`.venv/`) configured with Python 3.15.3.
+- `.gitignore` configured for Python, virtual environments, environment variables, and generated reports in `reports/`.
+- `requirements.txt` reserved for runtime dependencies (currently empty — the core scanner uses only the Python standard library).
+- `requirements-dev.txt` listing development/testing dependencies (`pytest` and `pytest-cov`).
+- `pyproject.toml` configuring `pytest` (`pythonpath = ["src"]`, `testpaths = ["tests"]`).
+- `src/` layout structure (`src/vulnscan/`, `docs/`, `reports/`, and `tests/`).
+- `reports/.gitkeep` to keep the reports directory tracked while empty.
+- Initial architecture documentation in [docs/architecture.md](docs/architecture.md).
+- `src/vulnscan/scanner.py` implementing:
+  - `scan_port(host, port, timeout=1.0)` — checks a single TCP port (`open`, `closed`, `filtered`, or `error`).
+  - `scan_ports(host, ports, timeout=1.0)` — scans multiple unique ports in ascending order, returning `{port: status}`.
+- `tests/test_scanner.py` with the first unit test for `scan_port()` (open connection case, mocked).
 
-## Funcionalidades planejadas (ainda não implementadas)
+## Planned Features (Not Yet Implemented)
 
-- Varredura de listas e intervalos de portas TCP.
-- Interface de linha de comando (CLI) com validação de entradas (IP/host, portas e timeout).
-- Geração de relatórios organizados no terminal e em arquivo (ex.: JSON/TXT) dentro de `reports/`.
-- Concorrência controlada para melhorar o tempo de varredura.
-- Identificação básica de serviços por meio de *banner grabbing*.
-- Verificações educativas de vulnerabilidades e más configurações comuns.
-- Testes automatizados locais em `tests/`.
+- Remaining unit tests for `scan_port()` (`closed`, `filtered`, `error`, invalid ports, and local loopback test) and tests for `scan_ports()`.
+- Command-line interface (`cli.py`) with input validation (IP/host, ports, and timeout) integrated into `main.py`.
+- Structured terminal output and report export (e.g., JSON/TXT) inside `reports/`.
+- Controlled concurrency for faster multi-port scanning.
+- Basic service identification via *banner grabbing*.
+- Educational security checks for common vulnerabilities and misconfigurations.
 
-## Estrutura atual
+## Current Structure
 
 ```text
 vulnscan/
 ├── .gitignore
+├── pyproject.toml
 ├── README.md
+├── requirements-dev.txt
 ├── requirements.txt
 ├── docs/
 │   └── architecture.md
@@ -52,16 +58,32 @@ vulnscan/
 │       ├── main.py
 │       └── scanner.py
 └── tests/
+    └── test_scanner.py
 ```
 
-Consulte [docs/architecture.md](docs/architecture.md) para ver a proposta completa de evolução da arquitetura e a responsabilidade prevista de cada módulo.
+See [docs/architecture.md](docs/architecture.md) for the planned evolution of the architecture and module responsibilities.
 
-## Tecnologias
+## Running Tests
 
-- Python 3.15.3 (com foco inicial na biblioteca padrão)
-- Git
-- GitHub
+With the virtual environment activated:
 
-## Aviso de uso ético e legal
+```bash
+python -m pip install -r requirements-dev.txt
+pytest
+```
 
-Este projeto destina-se **exclusivamente para fins educacionais** e testes em ambientes próprios (como `localhost` / `127.0.0.1` e laboratórios controlados) ou em sistemas com **autorização prévia e documentada**. Não utilize esta ferramenta contra sistemas, APIs ou domínios de terceiros sem permissão explícita.
+To check test coverage:
+
+```bash
+pytest --cov=vulnscan
+```
+
+## Technologies
+
+- Python 3.15.3 (standard library for the core scanner)
+- pytest & pytest-cov (development/testing)
+- Git & GitHub
+
+## Ethical and Legal Disclaimer
+
+This tool is intended **exclusively for educational purposes** and testing against your own environments (such as `localhost` / `127.0.0.1` and controlled labs) or systems with **prior, documented authorization**. Do not scan third-party systems, APIs, or domains without explicit permission.
