@@ -15,3 +15,8 @@ venv/
 # Generated reports
 reports/*
 !reports/.gitkeep
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
