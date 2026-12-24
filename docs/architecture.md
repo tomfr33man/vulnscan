@@ -2,7 +2,7 @@
 
 Este documento registra a arquitetura atual e a evolução planejada do **VulnScan**, um projeto educacional de scanner de portas TCP em Python.
 
-> **Nota:** o núcleo de varredura (`scan_port` e `scan_ports`) e a configuração inicial de testes com `pytest` já existem. Os módulos marcados como *planejados* só serão criados quando suas respectivas etapas começarem.
+> **Nota:** o núcleo de varredura (`scan_port` e `scan_ports`) e a suíte de testes de `scan_port()` (unitários e integração local em `127.0.0.1`) já existem. Os módulos marcados como *planejados* só serão criados quando suas respectivas etapas começarem.
 
 ## Princípios adotados
 
@@ -28,7 +28,8 @@ Este documento registra a arquitetura atual e a evolução planejada do **VulnSc
 | `src/vulnscan/__init__.py` | Arquivo | Existente (vazio) | Marca `vulnscan` como pacote Python e poderá armazenar metadados (como versão). |
 | `src/vulnscan/main.py` | Arquivo | Existente (vazio) | Ponto de entrada e orquestração geral entre os módulos. |
 | `src/vulnscan/scanner.py` | Arquivo | Existente | Lógica central do scanner TCP: `scan_port()` (porta única) e `scan_ports()` (múltiplas portas únicas e ordenadas). |
-| `tests/test_scanner.py` | Arquivo | Existente | Testes automatizados do scanner com `pytest` (atualmente cobrindo o caso de porta aberta de `scan_port()` via mock). |
+| `tests/unit/test_scanner.py` | Arquivo | Existente | Testes unitários rápidos de `scan_port()` com `pytest` (fixture `mock_socket`, `side_effect`, `@pytest.mark.parametrize`: `open`, `closed`, `filtered`, `error` e portas inválidas). |
+| `tests/integration/test_scanner_integration.py` | Arquivo | Existente | Testes de integração local de `scan_port()` usando sockets reais em `127.0.0.1` (porta aberta e fechada). |
 
 *(Diretórios locais não versionados: `.git/`, `.venv/`, `.pytest_cache/` e artefatos de cobertura.)*
 
@@ -41,7 +42,7 @@ Este documento registra a arquitetura atual e a evolução planejada do **VulnSc
 | `src/vulnscan/banner.py` | Identificação de serviços | Coleta básica de *banner* para tentar identificar o serviço rodando em portas abertas. |
 | `src/vulnscan/data/common_services.json` | Identificação de serviços | Base local simples associando portas comuns a nomes esperados de serviço e notas didáticas. |
 | `src/vulnscan/checks.py` | Verificações de segurança | Regras educativas simples para sinalizar possíveis riscos ou más configurações com base em porta e serviço identificados. |
-| `tests/test_cli.py` | Após CLI | Testes automatizados de validação de entradas e parsing de argumentos com `pytest`. |
+| `tests/unit/test_cli.py` | Após CLI | Testes automatizados de validação de entradas e parsing de argumentos com `pytest`. |
 
 ## Fluxo de execução previsto
 
@@ -67,7 +68,7 @@ Na versão mínima de CLI (próximos passos), o fluxo usará apenas `cli.py`, `m
 1. **Etapa 1 — Organização inicial:** concluída (`__init__.py`, `reports/.gitkeep`, `README.md`, `docs/architecture.md`).
 2. **Etapa 2 — Protótipo mínimo:** concluída (`scan_port()` em `scanner.py`).
 3. **Etapa 3 — Múltiplas portas:** concluída (`scan_ports()` em `scanner.py`).
-4. **Etapa 4 — Testes automatizados (em andamento):** ambiente `pytest`/`pytest-cov` configurado e primeiro teste unitário criado; próximo passo é evoluir a cobertura de `scan_port()` (com `@pytest.fixture`, mocks para `closed`/`filtered`/`error`, `ValueError` e teste real local) e depois testar `scan_ports()`.
+4. **Etapa 4 — Testes automatizados (em andamento):** ambiente `pytest`/`pytest-cov` configurado e suíte de `scan_port()` concluída em `tests/unit/` e `tests/integration/` (11 testes passando, 81% de cobertura em `scanner.py`); próximo passo é testar `scan_ports()`.
 5. **Etapa 5 — Interface CLI:** criar `cli.py` e integrar ao `main.py` com validação de argumentos.
 6. **Etapa 6 — Relatórios:** formatar saída e salvar resultados em `reports/`.
 7. **Etapa 7 — Concorrência controlada:** avaliar uso de `ThreadPoolExecutor` com limite de workers.

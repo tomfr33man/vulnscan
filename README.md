@@ -10,9 +10,9 @@ The goal is to build the tool incrementally, understanding each architectural de
 
 ## Current Status
 
-**Under development (single and multi-port TCP scanning implemented; automated testing setup in progress).**
+**Under development (single and multi-port TCP scanning implemented; `scan_port()` test suite complete).**
 
-The core scanning functions (`scan_port()` and `scan_ports()`) are implemented in `src/vulnscan/scanner.py`. The `pytest` environment is configured, with an initial mocked unit test covering the open-port case of `scan_port()`.
+The core scanning functions (`scan_port()` and `scan_ports()`) are implemented in `src/vulnscan/scanner.py`. The `pytest` suite is split into unit and local integration tests, covering all execution paths of `scan_port()` (11 passing tests; 81% coverage on `scanner.py` — the 4 remaining uncovered lines belong to `scan_ports()`).
 
 ## What Already Exists
 
@@ -28,11 +28,12 @@ The core scanning functions (`scan_port()` and `scan_ports()`) are implemented i
 - `src/vulnscan/scanner.py` implementing:
   - `scan_port(host, port, timeout=1.0)` — checks a single TCP port (`open`, `closed`, `filtered`, or `error`).
   - `scan_ports(host, ports, timeout=1.0)` — scans multiple unique ports in ascending order, returning `{port: status}`.
-- `tests/test_scanner.py` with the first unit test for `scan_port()` (open connection case, mocked).
+- `tests/unit/test_scanner.py` with 9 mocked unit tests for `scan_port()` using a reusable `pytest` fixture, `side_effect`, and `@pytest.mark.parametrize` (`open`, `closed`, `filtered`, `error`, and invalid ports).
+- `tests/integration/test_scanner_integration.py` with 2 local integration tests against `127.0.0.1` (`open` and `closed` ephemeral TCP ports).
 
 ## Planned Features (Not Yet Implemented)
 
-- Remaining unit tests for `scan_port()` (`closed`, `filtered`, `error`, invalid ports, and local loopback test) and tests for `scan_ports()`.
+- Unit and local tests for `scan_ports()` (and future hardening for invalid port types such as `float` or `bool`).
 - Command-line interface (`cli.py`) with input validation (IP/host, ports, and timeout) integrated into `main.py`.
 - Structured terminal output and report export (e.g., JSON/TXT) inside `reports/`.
 - Controlled concurrency for faster multi-port scanning.
@@ -58,7 +59,10 @@ vulnscan/
 │       ├── main.py
 │       └── scanner.py
 └── tests/
-    └── test_scanner.py
+    ├── integration/
+    │   └── test_scanner_integration.py
+    └── unit/
+        └── test_scanner.py
 ```
 
 See [docs/architecture.md](docs/architecture.md) for the planned evolution of the architecture and module responsibilities.
@@ -72,10 +76,17 @@ python -m pip install -r requirements-dev.txt
 pytest
 ```
 
+Run unit or local integration tests separately:
+
+```bash
+pytest tests/unit/
+pytest tests/integration/
+```
+
 To check test coverage:
 
 ```bash
-pytest --cov=vulnscan
+pytest --cov=vulnscan --cov-report=term-missing
 ```
 
 ## Technologies
